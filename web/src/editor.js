@@ -56,13 +56,13 @@ export function renderEditor(app, toast) {
     '<button class="btn ghost" id="eclr">مسح المخرجات</button>' +
     '<button class="btn ghost" id="etpl">↺ المثال</button></div>';
   h += '<div id="pylibs" style="display:none">' +
-    '<div class="small mut" style="margin-top:10px">مكتبات بايثون (تحتاج إنترنت):</div>' +
-    '<div class="libs"><button class="chip" data-p="numpy">numpy</button><button class="chip" data-p="pandas">pandas</button></div>' +
+    '<div class="small mut" style="margin-top:10px">مكتبات مدمجة (تعمل بدون إنترنت):</div>' +
+    '<div class="libs"><button class="chip" data-p="numpy">numpy</button><button class="chip" data-p="pandas">pandas</button><button class="chip" data-p="matplotlib">matplotlib</button><button class="chip" data-p="pillow">pillow</button></div>' +
     '<div class="ebar" style="margin-top:8px"><input class="sinput" id="pip" style="margin:0;flex:1;padding:8px 12px;font-size:13px" placeholder="مكتبة إضافية (مثال: pyfiglet)">' +
     '<button class="btn ghost" id="pipbtn">تثبيت</button></div></div>';
   h += '<div class="out mono" id="eout"><span class="mut">المخرجات هتظهر هنا…</span></div>';
   h += '<iframe class="preview" id="eprev" style="display:none" sandbox="allow-scripts"></iframe>';
-  h += '<div class="card small mut">جافاسكريبت وHTML يعملان بدون إنترنت. بايثون يعمل بمكتبات حقيقية عبر Pyodide ويحتاج إنترنت في أول تحميل فقط.</div>';
+  h += '<div class="card small mut">كل شيء هنا يعمل بدون إنترنت: جافاسكريبت وHTML وبايثون بمحرك Pyodide المدمج ومكتبات numpy وpandas وmatplotlib وpillow. الإنترنت مطلوب فقط لتثبيت مكتبات إضافية من PyPI.</div>';
   app.innerHTML = h;
 
   const out = document.getElementById('eout');
