@@ -15,6 +15,9 @@ import servers from './t6-servers.js';
 import servers2 from './t6-servers2.js';
 import bots from './t7-bots.js';
 import bots2 from './t7-bots2.js';
+import { attachDiagrams } from './diagrams.js';
+
+attachDiagrams([basics, python, python2, python3, pyeng, pyprojects, pyexer, web, web2, ai, ai2, robots, robots2, servers, servers2, bots, bots2]);
 
 export const TRACKS = [basics, python, python2, python3, pyeng, pyprojects, pyexer, web, web2, ai, ai2, robots, robots2, servers, servers2, bots, bots2];
 
