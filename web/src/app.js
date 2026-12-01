@@ -295,6 +295,29 @@ function renderSearch() {
   run();
 }
 
+/* ---------- الاعتمادات والتراخيص ---------- */
+function renderCredits() {
+  const libs = [
+    ['Pyodide (بايثون على WebAssembly)', '314.0.8', 'MPL-2.0', 'محرك بايثون المدمج الذي يشغّل الكود في المحرر بدون إنترنت'],
+    ['CPython', '3.13', 'PSF-2.0', 'لغة بايثون نفسها داخل Pyodide'],
+    ['NumPy', '2.4.6', 'BSD-3-Clause', 'المصفوفات والحوسبة العددية'],
+    ['pandas', '3.0.2', 'BSD-3-Clause', 'تحليل البيانات والجداول'],
+    ['Matplotlib', '3.10.8', 'PSF-based', 'الرسوم البيانية'],
+    ['Pillow', '11.x', 'MIT-CMU', 'معالجة الصور'],
+    ['esbuild', 'latest', 'MIT', 'تجميع واجهة التطبيق عند البناء'],
+    ['Android SDK / AOSP', '34', 'Apache-2.0', 'قشرة التطبيق الأصلية'],
+  ];
+  let h = '<div class="top"><div class="brand">⚖ الاعتمادات والتراخيص</div></div>';
+  h += '<div class="card"><b>المحتوى التعليمي</b><div class="small mut" style="margin-top:4px">كل الدروس والتمارين والاختبارات والرسوم التوضيحية في هذا التطبيق كُتبت خصيصا له بأسلوب أصلي، مستندة إلى مفاهيم عامة ومصادر مفتوحة (توثيق Python وMDN وغيرها) دون نسخ أي نص محمي بحقوق نشر.</div></div>';
+  h += '<div class="card"><b>المكتبات مفتوحة المصدر المستخدمة</b><div class="small mut" style="margin-top:6px">شكرا لمجتمعات هذه المشاريع الرائعة:</div></div>';
+  for (const [name, ver, lic, role] of libs) {
+    h += '<div class="card" style="padding:12px 14px"><div class="mrow"><span><b>' + esc(name) + '</b> <span class="mut small">' + esc(ver) + '</span></span><span class="small" style="color:var(--acc2)">' + esc(lic) + '</span></div><div class="small mut">' + esc(role) + '</div></div>';
+  }
+  h += '<div class="card small mut">نصوص التراخيص الكاملة متاحة في المواقع الرسمية لكل مشروع. تراخيص BSD وMIT وApache وPSF تسمح بالاستخدام والتوزيع مع الإشارة، وMPL-2.0 تسمح بالدمج مع بقاء ملفات المكتبة نفسها تحت رخصتها — وهو ما يلتزم به هذا التطبيق إذ يستخدم Pyodide كما هو دون تعديل.</div>';
+  h += '<button class="btn ghost block" onclick="location.hash=\'#/me\'">‹ رجوع</button>';
+  app.innerHTML = h + nav('#/me');
+}
+
 /* ---------- تقدمي ---------- */
 function renderMe() {
   const lv = levelFor(S.xp);
@@ -317,8 +340,9 @@ function renderMe() {
   h += '<div class="card"><div class="mrow"><span>الإجمالي</span><span>' + all + '%</span></div>' +
     '<div class="bar"><i style="width:' + all + '%"></i></div></div>';
   h += '<button class="btn ghost block" id="exp">📄 تصدير ملخص تقدمي</button>';
+  h += '<a class="btn ghost block" href="#/credits" style="display:block;text-align:center;text-decoration:none">⚖ الاعتمادات والتراخيص</a>';
   h += '<button class="btn ghost block" id="rst" style="border-color:var(--red);color:var(--red)">🗑 مسح كل التقدم</button>';
-  h += '<div class="card small mut">أكاديمية مصطفى — تعلم البرمجة من الصفر حتى الروبوتات والذكاء الاصطناعي والسيرفرات والبوتات. المحتوى يعمل بدون إنترنت؛ محرر بايثون فقط يحتاج إنترنت لتحميل المكتبات.</div>';
+  h += '<div class="card small mut">أكاديمية مصطفى — تعلم البرمجة من الصفر حتى الروبوتات والذكاء الاصطناعي والسيرفرات والبوتات. كل المحتوى ومحرر بايثون بكل مكتباته يعمل بدون إنترنت.</div>';
   app.innerHTML = h + nav('#/me');
   document.getElementById('exp').onclick = () => {
     let txt = 'تقدمي في أكاديمية مصطفى\nالنقاط: ' + S.xp + ' — المستوى: ' + lv.name + '\nالإكمال الإجمالي: ' + all + '%\n\n';
@@ -353,6 +377,7 @@ async function route() {
     return;
   }
   if (parts[0] === 'me') return renderMe();
+  if (parts[0] === 'credits') return renderCredits();
   if (parts[0] === 'editor') {
     app.innerHTML = '<div class="boot">بيجهز المحرر…</div>' + nav('#/editor');
     const m = await import('./editor.js');

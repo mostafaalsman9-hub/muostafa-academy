@@ -25,14 +25,57 @@ for (const t of TRACKS) t.lessons.forEach((l, li) => {
   l.quiz.forEach(q => CORPUS.push({ t, li, si: l.slides.length, title: l.title, text: q.q + ' ' + q.why }));
 });
 
-const STOP = ['ما', 'ماهي', 'ماذا', 'كيف', 'لماذا', 'ليه', 'لي', 'في', 'من', 'على', 'الى', 'إلي', 'عن', 'هو', 'هي', 'هذا', 'هذه', 'ذلك', 'التي', 'الذي', 'ايه', 'إيه', 'عاوز', 'عايز', 'يعني', 'لو', 'انا', 'أنا', 'انت', 'هل', 'او', 'أو', 'ثم', 'قد', 'كل', 'بعد', 'قبل', 'عند', 'مع', 'سؤال', 'اسئله', 'سؤالا', 'جدا', 'عندي', 'عندك', 'محتاج', 'ممكن', 'تمام', 'دلوقتي', 'حاجه', 'كده', 'ازاي', 'شويه', 'شوية', 'اللي', 'اللغه', 'the', 'is', 'a', 'an', 'of', 'to', 'in', 'and', 'or', 'how', 'why', 'what'];
+const STOP = ['ما', 'ماهي', 'ماذا', 'كيف', 'لماذا', 'ليه', 'لي', 'في', 'من', 'على', 'الى', 'إلي', 'عن', 'هو', 'هي', 'هذا', 'هذه', 'ذلك', 'التي', 'الذي', 'ايه', 'إيه', 'عاوز', 'عايز', 'يعني', 'لو', 'انا', 'أنا', 'انت', 'هل', 'او', 'أو', 'ثم', 'قد', 'كل', 'بعد', 'قبل', 'عند', 'مع', 'سؤال', 'اسئله', 'سؤالا', 'جدا', 'عندي', 'عندك', 'محتاج', 'ممكن', 'تمام', 'دلوقتي', 'حاجه', 'كده', 'ازاي', 'شويه', 'شوية', 'اللي', 'اللغه', 'بقي', 'برضو', 'the', 'is', 'a', 'an', 'of', 'to', 'in', 'and', 'or', 'how', 'why', 'what'];
+/* مرادفات عامية وإنجليزية شائعة → كلمات المحتوى */
+const SYN = {
+  'لوب': ['حلقه', 'تكرار', 'for', 'while'], 'لوبس': ['حلقه', 'تكرار'], 'حلقه': ['تكرار', 'for'],
+  'فانكشن': ['داله', 'function', 'def'], 'وظيفه': ['داله'], 'داله': ['function', 'def'],
+  'فيريبل': ['متغير'], 'متغيرات': ['متغير'],
+  'اراي': ['قائمه', 'مصفوفه', 'list'], 'ليست': ['قائمه', 'list'], 'ليستا': ['قائمه'], 'قائمه': ['list'],
+  'ديكشنري': ['قاموس', 'dict'], 'قاموس': ['dict'],
+  'كلاس': ['صنف', 'class', 'oop'], 'كلاسات': ['صنف'], 'اوبجكت': ['كائن', 'oop'], 'كائن': ['oop'],
+  'سيرفر': ['خادم'], 'خادم': ['سيرفر'], 'سرفر': ['سيرفر'],
+  'موقع': ['ويب', 'html'], 'ويبسايت': ['موقع', 'ويب'], 'صفحه': ['html', 'ويب'],
+  'api': ['واجهه', 'json', 'fetch'], 'واجهه': ['api'],
+  'ماتركس': ['مصفوفه'], 'مصفوفه': ['array', 'numpy'], 'مصفوفات': ['مصفوفه', 'numpy'],
+  'داتا': ['بيانات'], 'بيانات': ['pandas', 'جدول'],
+  'داتابيس': ['قاعده', 'sql'], 'قاعده': ['sql'], 'داتابيز': ['قاعده'],
+  'ايرور': ['خطا'], 'مشكله': ['خطا'], 'باج': ['خطا', 'اصلاح'],
+  'برمجه': ['كود'], 'كود': ['برمجه'],
+  'تليجرام': ['تيليجرام', 'بوت'], 'تلي': ['تيليجرام'], 'تيليجرام': ['بوت'],
+  'جيت': ['git'], 'جيتهاب': ['git', 'github'], 'جتهب': ['git'],
+  'دوكر': ['docker', 'حاويه'], 'حاويه': ['docker'],
+  'ريجكس': ['تعبيرات', 'regex', 'نمط'],
+  'اسينك': ['async', 'تزامن'], 'ثريد': ['خيوط', 'threading'], 'خيوط': ['threading'],
+  'لوجين': ['دخول'], 'تسجيل': ['دخول'],
+  'نيورال': ['عصبيه', 'شبكه'], 'شبكه': ['عصبيه'],
+  'ماشين': ['تعلم', 'اله'], 'ليرنينج': ['تعلم'],
+  'استضافه': ['نشر', 'سيرفر'], 'نشر': ['deploy', 'استضافه'],
+  'فلتر': ['فلتره'], 'فلاتر': ['فلتره'],
+  'ذكاء': ['اصطناعي', 'ai'], 'ai': ['ذكاء', 'اصطناعي'],
+  'جيسون': ['json'], 'جيسن': ['json'],
+  'بايثون': ['python'], 'بايتون': ['python'],
+  'جافا': ['javascript'], 'جافاسكريبت': ['javascript', 'js'], 'جافاسكربت': ['javascript'],
+  'سي اس اس': ['css'],
+  'روبوت': ['روبوتات', 'حساس'], 'روبوتات': ['حساس', 'arduino'],
+  'اردوينو': ['arduino'], 'اردينو': ['arduino'],
+  'محرك': ['محركات'], 'ماتور': ['محرك'],
+};
 function tokens(q) {
-  return q.toLowerCase()
+  const base = q.toLowerCase()
     .replace(/[ً-ْٰ]/g, '')
     .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
-    .split(/[^\w؀-ۿ]+/).filter(w => w.length > 1 && !STOP.includes(w))
+    .split(/[^\w\u0600-\u06ff]+/).filter(w => w.length > 1 && !STOP.includes(w))
     .map(w => w.replace(/^ال/, ''));
+  const out = [];
+  for (const w of base) {
+    out.push(w);
+    const syns = SYN[w];
+    if (syns) for (const s of syns) out.push(s);
+  }
+  return out;
 }
+const LESSON_COUNT = TRACKS.reduce((n, t) => n + t.lessons.length, 0);
 function norm(s) {
   return s.toLowerCase().replace(/[ً-ْٰ]/g, '')
     .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
@@ -94,7 +137,7 @@ export function renderAssistant(app, toast, ctx) {
 
   let h = '<div class="top"><div class="brand">🤖 المساعد الذكي</div>' +
     '<button class="lvl" id="aiset" style="cursor:pointer;border:0;background:var(--card)">⚙ الإعدادات</button></div>';
-  h += '<div class="card small mut">أشتغل <b>بدون إنترنت</b>: بجاوب من محتوى الدروس الـ 69، وبعمل خطط مذاكرة، وبختبرك. ولو عندك مفتاح API خاص بيك تقدر تشغل الوضع السحابي من الإعدادات (مفتاحك بيفضل على جهازك).</div>';
+  h += '<div class="card small mut">أشتغل <b>بدون إنترنت</b>: بجاوب من محتوى الدروس الـ ' + LESSON_COUNT + '، وبعمل خطط مذاكرة، وبختبرك، وبساعدك في التمارين. ولو عندك مفتاح API خاص بيك تقدر تشغل الوضع السحابي من الإعدادات (مفتاحك بيفضل على جهازك).</div>';
   h += '<div class="aichat" id="aichat"></div>';
   h += '<div class="aichips" id="aichips"></div>';
   h += '<div class="aibar"><input class="sinput" id="aiin" style="margin:0;flex:1" placeholder="اسأل عن أي درس أو اطلب خطة…">' +
@@ -127,15 +170,60 @@ export function renderAssistant(app, toast, ctx) {
 
   /* ----- الردود المحلية ----- */
   function replySearch(q) {
-    const res = search(q, 3);
+    const res = search(q, 4);
     if (!res.length) {
-      bubble('b', 'مش لاقي إجابة دقيقة في الدروس عن «' + esc(q) + '». جرب صيغة تانية، أو ابحث في صفحة <a href="#/search" style="color:var(--acc2)">البحث</a>.' +
+      bubble('b', 'مش لاقي إجابة دقيقة في الدروس عن «' + esc(q) + '». جرب صيغة تانية أو كلمات مختلفة، أو ابحث في صفحة <a href="#/search" style="color:var(--acc2)">البحث</a>.' +
         (key().key ? '' : '<div class="small mut" style="margin-top:6px">💡 ولو شغلت الوضع السحابي من ⚙ الإعدادات هقدر أجاوب على أسئلة أوسع.</div>'));
       return;
     }
-    let html = 'أقرب ما وجدت في الأكاديمية:<br><b>' + inl(res[0].title) + '</b><br>' + inl(excerpt(res[0], q)) + lessonLink(res[0]);
-    if (res[1]) html += '<div class="small mut" style="margin-top:8px">شوف كمان:</div>' + lessonLink(res[1]);
-    if (res[2]) html += lessonLink(res[2]);
+    /* إجابة مركبة من شقّين عندما تأتي النتيجتان الأوليان من درسين مختلفين */
+    const top = res[0], second = res[1];
+    const composed = second && (second.t.id + ':' + second.li) !== (top.t.id + ':' + top.li) && second.si >= 0;
+    let html = '<b>' + inl(top.title) + '</b><br>' + inl(excerpt(top, q)) + lessonLink(top);
+    if (composed) {
+      html += '<div style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px"><b>' + inl(second.title) + '</b><br>' + inl(excerpt(second, q)) + lessonLink(second) + '</div>';
+      if (res[2]) html += '<div class="small mut" style="margin-top:8px">شوف كمان:</div>' + lessonLink(res[2]);
+    } else {
+      if (second) html += '<div class="small mut" style="margin-top:8px">شوف كمان:</div>' + lessonLink(second);
+      if (res[2]) html += lessonLink(res[2]);
+    }
+    bubble('b', html);
+  }
+
+  /* ----- مساعدة التمارين والمشاريع ----- */
+  function replyExercises(q) {
+    const ex = TRACKS.find(t => t.id === 'pyexer');
+    const pr = TRACKS.find(t => t.id === 'pyprojects');
+    const m = q.match(/(\d{1,2})/);
+    let html = '';
+    if (m && ex) {
+      const n = Math.min(ex.lessons.length, Math.max(1, +m[1]));
+      const li = n - 1;
+      const l = ex.lessons[li];
+      html = 'التمرين ' + n + ': <b>' + esc(l.title) + '</b><br>نصيحتي: اقرأ الدرس كاملا وحاول بنفسك قبل ما تبص على الحل — الفايدة في المحاولة مش في النقل. لو واقف معاك جزء معين اسألني عنه بالاسم (مثلا: «يعني إيه حلقة»).<br>' +
+        '<a class="sres" style="margin-top:6px" href="#/lesson/pyexer/' + li + '/0"><div class="tt">📖 ' + esc(l.title) + '</div><div class="pp">' + ex.icon + ' ' + esc(ex.title) + '</div></a>';
+    } else if (ex) {
+      html = 'عندك مسارين للتطبيق العملي:<br>' +
+        '<b>' + ex.icon + ' ' + esc(ex.title) + '</b> — ' + ex.lessons.length + ' تمرين بحلول مشروحة من السهل للصعب.<br>' +
+        '<b>' + pr.icon + ' ' + esc(pr.title) + '</b> — ' + pr.lessons.length + ' مشروع حقيقي تبنيه خطوة بخطوة.<br>' +
+        'ابدأ بأول 5 تمارين، ولو حاسس إنك جاهز لتحدي أكبر ادخل على المشاريع. لو محتاج تمرين بعينه قولي رقمه.';
+    }
+    bubble('b', html);
+  }
+
+  /* ----- خارطة الطريق ----- */
+  function replyRoadmap() {
+    const order = ['basics', 'python', 'python2', 'python3', 'pyeng', 'pyprojects', 'pyexer'];
+    let html = '<b>🗺 خارطة طريقك لتصبح مهندس برمجيات:</b><br>';
+    order.forEach((id, i) => {
+      const t = TRACKS.find(x => x.id === id);
+      if (!t) return;
+      const done = t.lessons.filter(l => S.done[t.id + ':' + l.id]).length;
+      const mark = done === t.lessons.length ? '✅' : done > 0 ? '🔵' : '⚪';
+      html += mark + ' <b>' + (i + 1) + '.</b> <a href="#/track/' + t.id + '" style="color:inherit">' + esc(t.title) + '</a> <span class="mut">(' + done + '/' + t.lessons.length + ')</span><br>';
+    });
+    html += '<div class="small mut" style="margin-top:6px">بعدها اختر تخصصك: 🌐 ويب، 🧠 ذكاء اصطناعي، 🦾 روبوتات، 🖧 سيرفرات، 🤖 بوتات — كلها مسارات كاملة هنا. ودرس «خارطة طريق المهندس» في مسار الاحتراف فيه التفاصيل.</div>';
+    html += '<div class="small mut" style="margin-top:4px">عايز جدول زمني؟ اكتب «اعملي خطة» وأنا أقسملك الدروس على أيامك.</div>';
     bubble('b', html);
   }
 
@@ -279,7 +367,7 @@ export function renderAssistant(app, toast, ctx) {
     bubble('u', esc(q));
     const nq = norm(q);
     if (/^(سلام|اهلا|مرحبا|هاي|hello|hi|صباح|مساء)/.test(nq)) {
-      bubble('b', 'أهلا بيك في أكاديمية مصطفى! 🎓 أنا مساعدك، أقدر:<br>• أجاوب على أسئلتك من محتوى الدروس<br>• أعملك <b>خطة مذاكرة</b> (اكتب: اعملي خطة)<br>• أختبرك بأسئلة سريعة (اكتب: اختبرني)<br>• ألخص تقدمك (اكتب: تقدمي)');
+      bubble('b', 'أهلا بيك في أكاديمية مصطفى! 🎓 أنا مساعدك، أقدر:<br>• أجاوب على أسئلتك من محتوى الدروس الـ ' + LESSON_COUNT + '<br>• أعملك <b>خطة مذاكرة</b> (اكتب: اعملي خطة)<br>• أختبرك بأسئلة سريعة (اكتب: اختبرني)<br>• أرشدك في التمارين (اكتب: عايز تمرين)<br>• أوريك خارطة الطريق (اكتب: ازاي أبقى مهندس)');
     } else if (/خطه|خطة|خطط|خطة مذاكره|جدول مذاكره|خطتي|plan/.test(nq)) {
       const p = loadPlan();
       if (p && !/جديد/.test(nq)) renderPlan(p); else showPlanBuilder();
@@ -289,8 +377,12 @@ export function renderAssistant(app, toast, ctx) {
       let d = 0, tot = 0;
       for (const t of TRACKS) t.lessons.forEach(l => { tot++; if (S.done[lkey(t.id, l.id)]) d++; });
       bubble('b', '📊 نقطتك: <b>' + S.xp + ' XP</b> — أكملت <b>' + d + '</b> من ' + tot + ' درسا (' + Math.round(d / tot * 100) + '%). التفاصيل في صفحة <a href="#/me" style="color:var(--acc2)">تقدمي</a>.');
+    } else if (/تمرين|تمارين|تدريب عملي|حل التمرين|مش عارف احل|عايز اطبق|عايز اتدرب/.test(nq)) {
+      replyExercises(q);
+    } else if (/خارطه|خارطة طريق|ابدأ ازاي|ابدا ازاي|ابدأ منين|ابدا منين|ازاي ابقا|ازاي اصبح|عايز اتعلم برمجه|عايز اكون مهندس|مهندس برمجيات|roadmap/.test(nq)) {
+      replyRoadmap();
     } else if (/مين انت|تقدر تعمل ايه|مساعده|help|قدراتك/.test(nq)) {
-      bubble('b', 'أنا مساعد مدمج في التطبيق:<br>• <b>محلي (مجاني وبدون إنترنت):</b> بدوّر في نصوص الدروس الـ 69 وبجيبلك أقرب شرح لسؤالك + خطط مذاكرة + اختبارات.<br>• <b>سحابي (اختياري):</b> بمفتاح API خاص بك من الإعدادات أجاوب بذكاء اصطناعي حقيقي مستند لدروس التطبيق.<br>مش بقدر أكتب مشاريع كاملة بدالك، لكن بوّجهك للدرس الصح 😉');
+      bubble('b', 'أنا مساعد مدمج في التطبيق:<br>• <b>محلي (مجاني وبدون إنترنت):</b> بدوّر في نصوص الدروس الـ ' + LESSON_COUNT + ' وبجيبلك أقرب شرح لسؤالك + خطط مذاكرة + اختبارات + مساعدة تمارين.<br>• <b>سحابي (اختياري):</b> بمفتاح API خاص بك من الإعدادات أجاوب بذكاء اصطناعي حقيقي مستند لدروس التطبيق.<br>مش بقدر أكتب مشاريع كاملة بدالك، لكن بوّجهك للدرس الصح 😉');
     } else if (key().cloud && key().key) {
       replyCloud(q);
     } else {
