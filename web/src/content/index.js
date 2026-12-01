@@ -7,11 +7,12 @@ import pyprojects from './t2-pyprojects.js';
 import pyexer from './t2-pyexer.js';
 import web from './t3-web.js';
 import ai from './t4-ai.js';
+import ai2 from './t4-ai2.js';
 import robots from './t5-robots.js';
 import servers from './t6-servers.js';
 import bots from './t7-bots.js';
 
-export const TRACKS = [basics, python, python2, python3, pyeng, pyprojects, pyexer, web, ai, robots, servers, bots];
+export const TRACKS = [basics, python, python2, python3, pyeng, pyprojects, pyexer, web, ai, ai2, robots, servers, bots];
 
 export const LEVELS = [
   [0, 'مبتدئ'],
