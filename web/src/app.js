@@ -88,6 +88,7 @@ function nav(cur) {
     ['#/', '🏠', 'المسارات'],
     ['#/editor', '🧪', 'المحرر'],
     ['#/search', '🔎', 'بحث'],
+    ['#/ai', '🤖', 'المساعد'],
     ['#/me', '🏆', 'تقدمي'],
   ];
   return '<div class="bnav">' + items.map(i =>
@@ -304,6 +305,11 @@ async function route() {
   if (parts[0] === 'track') return renderTrack(parts[1]);
   if (parts[0] === 'lesson') return renderLesson(parts[1], +parts[2], +(parts[3] || 0));
   if (parts[0] === 'search') return renderSearch();
+  if (parts[0] === 'ai') {
+    const m = await import('./assistant.js');
+    m.renderAssistant(app, toast, { S, save });
+    return;
+  }
   if (parts[0] === 'me') return renderMe();
   if (parts[0] === 'editor') {
     app.innerHTML = '<div class="boot">بيجهز المحرر…</div>' + nav('#/editor');

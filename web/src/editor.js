@@ -7,7 +7,7 @@ import { python } from "@codemirror/lang-python";
 import { html } from "@codemirror/lang-html";
 import { oneDark } from "@codemirror/theme-one-dark";
 
-const PYO = 'https://cdn.jsdelivr.net/npm/pyodide@314.0.8/full/';
+const PYO = 'https://cdn.jsdelivr.net/npm/pyodide@314.0.8/';
 const CODE_LS = 'academy.code';
 
 const TPL = {
