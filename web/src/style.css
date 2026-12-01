@@ -151,3 +151,18 @@ a{color:var(--acc)}
 .aibar{display:flex;gap:8px;align-items:center;position:sticky;bottom:64px;background:var(--bg);padding:8px 0}
 .planday{background:var(--card2);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13.5px;line-height:1.9}
 .aimsg select{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px;margin:4px 2px}
+/* تلوين الكود */
+pre.code{direction:ltr;text-align:left}
+.tok-k{color:#7aa2f7;font-weight:600}
+.tok-s{color:#9ece6a}
+.tok-n{color:#ff9e64}
+.tok-c{color:#565f89;font-style:italic}
+.clang{color:var(--acc);font-size:10px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card2)}
+/* خطوات متسلسلة */
+.steps{margin:12px 0}
+.step{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.snum{background:var(--acc);color:#fff;min-width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.sarrow{text-align:center;color:var(--acc);font-size:18px;line-height:1.2;margin:2px 0}
+/* الرسوم التوضيحية */
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block;margin:0 auto}

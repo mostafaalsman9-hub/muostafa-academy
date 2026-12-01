@@ -60,13 +60,51 @@ window.__copyCode = btn => {
   );
 };
 
+/* ---------- تلوين الكود ---------- */
+const KW = {
+  python: 'and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|None|nonlocal|not|or|pass|raise|return|True|False|try|while|with|yield|print|len|range|str|int|float|list|dict|set|tuple|type|sum|min|max|abs|round|sorted|open|input|self|super|isinstance|enumerate|zip',
+  js: 'async|await|break|case|catch|class|const|continue|default|delete|do|else|export|extends|finally|for|function|if|import|in|instanceof|let|new|of|return|static|switch|this|throw|try|typeof|var|void|while|yield|true|false|null|undefined|console|document|window|JSON|Math|Promise|fetch',
+  bash: 'sudo|cd|ls|chmod|chown|ps|kill|df|free|top|echo|grep|cat|systemctl|journalctl|docker|git|pip|apt|curl|wget|ssh|scp|rsync|tar|mkdir|rm|cp|mv|source|export|if|then|fi|for|do|done',
+  sql: 'SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|INDEX|ON|JOIN|LEFT|RIGHT|INNER|GROUP|BY|ORDER|LIMIT|BEGIN|COMMIT|ROLLBACK|PRIMARY|KEY|DEFAULT|NOT|NULL|AND|OR|AS|DESC|ASC|INTEGER|TEXT|select|from|where|insert|update|delete|create|table|group|order|limit|begin|commit|rollback',
+};
+KW.py = KW.python; KW.javascript = KW.js; KW.shell = KW.bash; KW.dockerfile = 'FROM|WORKDIR|COPY|RUN|CMD|EXPOSE|ENV|ENTRYPOINT|VOLUME|ARG';
+KW.nginx = 'server|listen|location|proxy_pass|proxy_set_header|root|server_name|return|ssl_certificate';
+KW.yaml = 'services|image|ports|volumes|environment|depends_on|build|name|on|push|branches|jobs|steps|run|uses|with';
+function highlight(lang, text) {
+  const kw = KW[lang];
+  const comRe = { python: '(#.*)', py: '(#.*)', bash: '(#.*)', yaml: '(#.*)', dockerfile: '(#.*)', js: '(\\/\\/.*)', javascript: '(\\/\\/.*)', sql: '(--.*)', nginx: '(#.*)' }[lang];
+  if (lang === 'html') {
+    return esc(text)
+      .replace(/(&lt;\/?)([a-zA-Z][a-zA-Z0-9-]*)/g, '$1<span class="tok-k">$2</span>')
+      .replace(/([a-zA-Z-]+)=(&quot;.*?&quot;)/g, '<span class="tok-n">$1</span>=<span class="tok-s">$2</span>');
+  }
+  if (lang === 'css') {
+    return esc(text)
+      .replace(/([a-zA-Z-]+)(\s*:)/g, '<span class="tok-k">$1</span>$2')
+      .replace(/([.#][a-zA-Z][a-zA-Z0-9_-]*)/g, '<span class="tok-n">$1</span>');
+  }
+  const parts = [];
+  if (comRe) parts.push(comRe);
+  parts.push('(\'[^\'\\n]*(?:\\\\.[^\'\\n]*)*\'|"[^"\\n]*(?:\\\\.[^"\\n]*)*"|\\`[^\\`]*\\`)');
+  parts.push('(\\b\\d+(?:\\.\\d+)?\\b)');
+  if (kw) parts.push('\\b(' + kw + ')\\b');
+  const re = new RegExp(parts.join('|'), 'g');
+  return esc(text).replace(re, (m, c, s, n, k) => {
+    if (c) return '<span class="tok-c">' + c + '</span>';
+    if (s) return '<span class="tok-s">' + s + '</span>';
+    if (n) return '<span class="tok-n">' + n + '</span>';
+    if (k) return '<span class="tok-k">' + k + '</span>';
+    return m;
+  });
+}
 function codeBlock(c) {
   const lang = c.lang || '';
   const canTry = ['python', 'py', 'javascript', 'js', 'html'].includes(lang);
   return '<div class="codewrap"><div class="acts">' +
+    '<span class="clang">' + esc(lang) + '</span>' +
     '<button onclick="__copyCode(this)">نسخ</button>' +
     (canTry ? '<button class="try" onclick="__tryCode(this,\'' + lang + '\')">جرّب في المحرر ◀</button>' : '') +
-    '</div><pre class="code"><code>' + esc(c.text) + '</code></pre></div>';
+    '</div><pre class="code"><code>' + highlight(lang, c.text) + '</code></pre></div>';
 }
 function slideHTML(s) {
   let h = '';
@@ -77,6 +115,10 @@ function slideHTML(s) {
   if (s.code2) h += codeBlock(s.code2);
   if (s.table) h += '<table class="tb"><tr>' + s.table.head.map(x => '<th>' + inl(x) + '</th>').join('') + '</tr>' +
     s.table.rows.map(r => '<tr>' + r.map(x => '<td>' + inl(x) + '</td>').join('') + '</tr>').join('') + '</table>';
+  if (s.steps) h += '<div class="steps">' + s.steps.map((x, i) =>
+    '<div class="step"><span class="snum">' + (i + 1) + '</span><span>' + inl(x) + '</span></div>' +
+    (i < s.steps.length - 1 ? '<div class="sarrow">↓</div>' : '')).join('') + '</div>';
+  if (s.diagram) h += '<div class="diagram" dir="ltr">' + s.diagram + '</div>';
   if (s.tip) h += '<div class="callout tip">💡 ' + inl(s.tip) + '</div>';
   if (s.warn) h += '<div class="callout warn">⚠️ ' + inl(s.warn) + '</div>';
   return h;
