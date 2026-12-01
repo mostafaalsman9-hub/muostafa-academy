@@ -15,3 +15,6 @@ await esbuild.build({
   logLevel: "info"
 });
 for (const f of ["index.html", "style.css"]) fs.copyFileSync("src/" + f, out + "/" + f);
+// نسخ ملفات Pyodide المدمجة (محرك بايثون + المكتبات تعمل بدون إنترنت)
+const cpdir = (a, b) => { fs.mkdirSync(b, { recursive: true }); for (const e of fs.readdirSync(a, { withFileTypes: true })) { const pa = a + "/" + e.name, pb = b + "/" + e.name; e.isDirectory() ? cpdir(pa, pb) : fs.copyFileSync(pa, pb); } };
+if (fs.existsSync("vendor/pyodide")) cpdir("vendor/pyodide", out + "/vendor/pyodide");

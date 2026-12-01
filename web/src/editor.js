@@ -7,7 +7,8 @@ import { python } from "@codemirror/lang-python";
 import { html } from "@codemirror/lang-html";
 import { oneDark } from "@codemirror/theme-one-dark";
 
-const PYO = 'https://cdn.jsdelivr.net/npm/pyodide@314.0.8/';
+const PYO_LOCAL = new URL('vendor/pyodide/', location.href).href;
+const PYO_CDN = 'https://cdn.jsdelivr.net/npm/pyodide@314.0.8/';
 const CODE_LS = 'academy.code';
 
 const TPL = {
@@ -187,16 +188,30 @@ export function renderEditor(app, toast) {
     if (pyLoading) return pyLoading;
     pyLoading = (async () => {
       if (!window.loadPyodide) {
-        line('⏳ أول مرة: بحمّل محرك بايثون (حوالي 10-15 ميجا)…');
-        await new Promise((res, rej) => {
-          const s = document.createElement('script');
-          s.src = PYO + 'pyodide.js';
-          s.onload = res;
-          s.onerror = () => rej(new Error('تعذر تحميل Pyodide — تأكد من الإنترنت'));
-          document.head.appendChild(s);
-        });
+        line('⏳ أول مرة: بجهّز محرك بايثون (مدمج في التطبيق)…');
+        let base = PYO_LOCAL;
+        try {
+          await new Promise((res, rej) => {
+            const s = document.createElement('script');
+            s.src = base + 'pyodide.js';
+            s.onload = res;
+            s.onerror = rej;
+            document.head.appendChild(s);
+          });
+        } catch (e) {
+          base = PYO_CDN;
+          line('⏳ بحمّل محرك بايثون من الإنترنت (حوالي 12 ميجا)…');
+          await new Promise((res, rej) => {
+            const s = document.createElement('script');
+            s.src = base + 'pyodide.js';
+            s.onload = res;
+            s.onerror = () => rej(new Error('تعذر تحميل Pyodide — تأكد من الإنترنت'));
+            document.head.appendChild(s);
+          });
+        }
+        window.__pyoBase = base;
       }
-      py = await window.loadPyodide({ indexURL: PYO });
+      py = await window.loadPyodide({ indexURL: window.__pyoBase || PYO_LOCAL });
       py.setStdout({ batched: s => s.split('\n').forEach(x => x !== '' && line(x)) });
       py.setStderr({ batched: s => s.split('\n').forEach(x => x !== '' && line(x, 'e')) });
       line('✔ بايثون جاهز (Pyodide)', 'ok');
