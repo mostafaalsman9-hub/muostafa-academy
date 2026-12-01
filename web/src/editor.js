@@ -81,6 +81,7 @@ export function renderEditor(app, toast) {
 
   /* ---- CodeMirror ---- */
   let view = null;
+  window.__setEditorCode = t => { if (view) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: t } }); };
   let saveT = null;
   const langExt = l => l === 'py' ? python() : l === 'html' ? html() : javascript();
   function mount() {
