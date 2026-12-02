@@ -361,6 +361,21 @@ function renderMe() {
   };
 }
 
+/* ---------- لوحة أخطاء ظاهرة (تشخيص على الجهاز) ---------- */
+window.__errBanner = msg => {
+  let b = document.getElementById('errb');
+  if (!b) { b = document.createElement('div'); b.id = 'errb'; b.className = 'errb'; document.body.appendChild(b); }
+  b.textContent = '⚠ ' + msg + '  (دوس هنا للإخفاء)';
+  b.style.display = 'block';
+  b.onclick = () => { b.style.display = 'none'; };
+};
+window.addEventListener('error', e => {
+  window.__errBanner((e.message || 'خطأ غير معروف') + (e.filename ? ' — ' + String(e.filename).split('/').pop() + ':' + e.lineno : ''));
+});
+window.addEventListener('unhandledrejection', e => {
+  window.__errBanner('خطأ في عملية: ' + String(e.reason && e.reason.message || e.reason));
+});
+
 /* ---------- الموجّه ---------- */
 let editorCleanup = null;
 async function route() {
@@ -380,8 +395,15 @@ async function route() {
   if (parts[0] === 'credits') return renderCredits();
   if (parts[0] === 'editor') {
     app.innerHTML = '<div class="boot">بيجهز المحرر…</div>' + nav('#/editor');
-    const m = await import('./editor.js');
-    editorCleanup = m.renderEditor(app, toast) || null;
+    try {
+      const m = await import('./editor.js');
+      editorCleanup = m.renderEditor(app, toast) || null;
+    } catch (e) {
+      app.innerHTML = '<div class="card"><b>⚠ المحرر ما اتفتحش</b>' +
+        '<div class="small mut" style="margin-top:8px;direction:ltr;text-align:left">' +
+        String(e && e.message || e).replace(/</g, '&lt;') + '</div>' +
+        '<div class="small mut" style="margin-top:8px">ابعت صورة الشاشة دي ومعاها إصدار أندرويد عندك وهنصلحها.</div></div>' + nav('#/editor');
+    }
     return;
   }
   renderHome();
